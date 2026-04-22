@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://park-juhwan.github.io/rigdial-web/sitemap.xml

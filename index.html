@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="Nckr8u7FdG3YoSaB23-Y5gRsXuLk-5Z3EjmR8eEfrkk" />
+<title>Rigdial — Daily Fly Fishing Leader Builder</title>
+<meta name="description" content="Weather-aware fly fishing leader builder. Get exact butt, mid, and tippet lengths based on wind, tide, water clarity, and target species. Free fly fishing leader app for iOS.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rigdial — Daily Fly Fishing Leader Builder">
+<meta property="og:description" content="Tippet calculator, leader taper guide, shock tippet builder. Built for serious fly anglers targeting bonefish, permit, tarpon, trout, and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1A1A2E;
+  --surface: #16213E;
+  --border: #1e3154;
+  --text: #e8eaed;
+  --text-dim: #8b919a;
+  --accent: #5AC8FA;
+  --accent-glow: rgba(90, 200, 250, 0.15);
+  --green: #34d399;
+  --yellow: #FF9500;
+  --red: #FF3B30;
+  --white: #ffffff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 16px 0;
+  background: rgba(26, 26, 46, 0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+nav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.logo-text {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--text);
+}
+
+nav a.nav-link {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+nav a.nav-link:hover { color: var(--text); }
+
+.hero {
+  padding: 160px 0 100px;
+  text-align: center;
+  position: relative;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.badge-pill {
+  display: inline-block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 24px;
+  letter-spacing: 0.5px;
+}
+
+h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(36px, 6vw, 60px);
+  line-height: 1.1;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+h1 span { color: var(--accent); }
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--text-dim);
+  max-width: 520px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+
+.cta-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.25s;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #1A1A2E;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px var(--accent-glow);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-outline:hover {
+  border-color: var(--text-dim);
+  background: var(--surface);
+}
+
+/* Demo card */
+.demo-section { padding: 80px 0; }
+
+.section-label {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 32px;
+  margin-bottom: 48px;
+}
+
+.build-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.build-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.build-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.build-tag {
+  font-size: 12px;
+  background: rgba(90, 200, 250, 0.12);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-weight: 600;
+}
+
+.section-row {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+}
+
+.section-name {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.section-spec {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.spec-main {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.spec-sub {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.knot-row {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 14px;
+  text-align: center;
+}
+
+.knot-row span {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.disclaimer-small {
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+  line-height: 1.5;
+  opacity: 0.7;
+}
+
+/* Features */
+.features-section { padding: 80px 0; }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 24px;
+}
+
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+
+.feature-card h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.feature-card p {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+/* Species */
+.brands-section { padding: 60px 0; text-align: center; }
+
+.brands-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.brand-tag {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 8px 18px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+/* How it works */
+.how-section { padding: 80px 0; }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 32px;
+  margin-top: 48px;
+}
+
+.step { text-align: center; }
+
+.step-number {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #1A1A2E;
+  font-weight: 700;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.step h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.step p {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+/* CTA */
+.cta-section {
+  padding: 100px 0;
+  text-align: center;
+}
+
+.cta-section h2 { margin-bottom: 16px; }
+.cta-section p {
+  font-size: 16px;
+  color: var(--text-dim);
+  margin-bottom: 36px;
+}
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 0;
+  text-align: center;
+}
+
+.footer-links {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.footer-links a {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.footer-links a:hover { color: var(--text); }
+
+footer p {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a class="logo" href="#">
+      <div class="logo-icon">🎣</div>
+      <span class="logo-text">Rigdial</span>
+    </a>
+    <a class="nav-link" href="privacy.html">Privacy</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="badge-pill">Fly Fishing Leader Builder</div>
+    <h1>Build the right leader<br>for <span>today's conditions</span></h1>
+    <p class="hero-sub">Wind, tide, water clarity, target species — Rigdial calculates your exact butt, mid, and tippet in seconds. No more guessing from memory or PDFs.</p>
+    <div class="cta-row">
+      <a href="#" class="btn btn-primary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        Download on the App Store
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="demo-section">
+  <div class="container" style="text-align:center;">
+    <p class="section-label">Sample Build</p>
+    <h2>Bonefish — 8wt — Flats</h2>
+    <div class="build-card">
+      <div class="build-header">
+        <span class="build-title">Today's Leader Build</span>
+        <span class="build-tag">Incoming Tide · Calm</span>
+      </div>
+      <div class="section-row">
+        <div class="section-name">Butt</div>
+        <div class="section-spec">
+          <span class="spec-main">4.5 ft</span>
+          <span class="spec-sub">30 lb mono</span>
+        </div>
+      </div>
+      <div class="section-row">
+        <div class="section-name">Mid</div>
+        <div class="section-spec">
+          <span class="spec-main">3.0 ft</span>
+          <span class="spec-sub">17 lb mono</span>
+        </div>
+      </div>
+      <div class="section-row">
+        <div class="section-name">Tippet</div>
+        <div class="section-spec">
+          <span class="spec-main">2.5 ft</span>
+          <span class="spec-sub">8 lb fluoro · Clear water</span>
+        </div>
+      </div>
+      <div class="knot-row">Knots: <span>Surgeon's → Blood → Clinch</span></div>
+      <div class="disclaimer-small">Estimates only — local conditions, fish behavior, and your guide take precedence.</div>
+    </div>
+  </div>
+</section>
+
+<section class="features-section">
+  <div class="container">
+    <p class="section-label">Features</p>
+    <h2>Everything your leader needs</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(90,200,250,0.12);">🌬️</div>
+        <h3>Wind-Aware Leader Length</h3>
+        <p>Adjusts butt, mid, and tippet automatically as wind speed changes. Permit override keeps 10ft minimum regardless of conditions.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(52,211,153,0.12);">🌊</div>
+        <h3>Tide Phase Integration</h3>
+        <p>Incoming, outgoing, high, low — tide phase shapes your casting tip and species activity window automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,149,0,0.12);">💧</div>
+        <h3>Water Clarity X-System</h3>
+        <p>Clear, stained, or muddy — tippet X-rating adjusts per clarity. Fluoro vs mono selected based on fly type.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,59,48,0.12);">⚡</div>
+        <h3>Shock Tippet Builder</h3>
+        <p>Tarpon, barracuda, and pike get auto-calculated shock tippet: length, pound test, material, and correct knots.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(168,130,255,0.12);">📅</div>
+        <h3>7-Day Outlook</h3>
+        <p>See how your leader build shifts across the week as wind and tide patterns change. Plan your sessions ahead. (Pro)</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(90,200,250,0.12);">🔔</div>
+        <h3>Auto-Rebuild Alerts</h3>
+        <p>"Wind shifted 15mph overnight — your morning rig needs adjusting." Get notified before you leave the house. (Pro)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="brands-section">
+  <div class="container">
+    <p class="section-label">Target Species</p>
+    <h2>15+ species supported</h2>
+    <div class="brands-grid">
+      <span class="brand-tag">🐟 Bonefish</span>
+      <span class="brand-tag">🦈 Permit</span>
+      <span class="brand-tag">🐠 Tarpon</span>
+      <span class="brand-tag">🐡 Redfish</span>
+      <span class="brand-tag">🎣 Trout</span>
+      <span class="brand-tag">🐬 Snook</span>
+      <span class="brand-tag">🐟 Striped Bass</span>
+      <span class="brand-tag">🦷 Barracuda</span>
+      <span class="brand-tag">🐊 Pike</span>
+      <span class="brand-tag">🏔️ Steelhead</span>
+      <span class="brand-tag">🍂 Smallmouth</span>
+      <span class="brand-tag">🌊 Salmon</span>
+      <span class="brand-tag">🌿 Carp</span>
+      <span class="brand-tag">🔒 Custom Build Builder</span>
+    </div>
+  </div>
+</section>
+
+<section class="how-section">
+  <div class="container" style="text-align:center;">
+    <p class="section-label">How It Works</p>
+    <h2>Four inputs. Exact leader.</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <h3>Set your target</h3>
+        <p>Pick species, rod weight, fly type, and water clarity</p>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <h3>Weather fetches automatically</h3>
+        <p>Wind speed, tide phase, cloud cover pulled from your location</p>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <h3>Build appears instantly</h3>
+        <p>Butt, mid, tippet — lengths, pound tests, materials, knots</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <h2>Stop re-reading PDFs.<br><span style="color:var(--accent);">Build your leader in seconds.</span></h2>
+    <p>Free to use. Pro features $4.99/month.</p>
+    <a href="#" class="btn btn-primary" style="font-size:17px;padding:16px 36px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      Download on the App Store
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-links">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="mailto:naruto0414@gmail.com">Support</a>
+    </div>
+    <p>© 2026 osk. All rights reserved.</p>
+    <p style="margin-top:8px;font-size:12px;">Rigdial is a reference tool for fly fishing leader and tippet selection. Recommendations are general estimates and do not replace guide advice or on-water judgment.</p>
+  </div>
+</footer>
+
+</body>
+</html>
